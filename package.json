@@ -1,0 +1,16 @@
+{
+  "name": "laosia-panel-pages",
+  "version": "1.0.2",
+  "private": true,
+  "description": "Laosia-Panel 的 Cloudflare Pages 纯静态发行版",
+  "scripts": {
+    "dev": "npx --yes serve public -l 8080",
+    "preview": "npx --yes wrangler pages dev public",
+    "deploy": "npx --yes wrangler pages deploy public --project-name laosia-panel"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/laosiaa/Laosia-Panel-Pages.git"
+  },
+  "license": "MIT"
+}

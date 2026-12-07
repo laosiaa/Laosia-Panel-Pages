@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="color-scheme" content="light dark">
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
+	<link rel="icon" href="/favicon.ico?v=4" sizes="any">
+	<meta content="yes" name="apple-mobile-web-app-capable" />
+	<link rel="apple-touch-icon" href="/favicon.ico?v=4">
+	<link rel="stylesheet" href="/custom/index.css">
+	<meta name="viewport"
+		content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+	<title>Laosia-Panel</title>
+	<script>
+		(function () {
+			window.clearLaosiaCaches = function () {
+				if (!('caches' in window))
+					return Promise.resolve()
+				return window.caches.keys().then(function (keys) {
+					return Promise.all(keys.map(function (key) {
+						return window.caches.delete(key)
+					}))
+				}).catch(function () {})
+			}
+			if (!('serviceWorker' in navigator))
+				return
+			// Cloudflare Pages 演示版：注册内置的 mock API（Service Worker），
+			// 并顺手清掉旧版（真实后端）残留的 Service Worker 与缓存。
+			navigator.serviceWorker.register('/mock-sw.js', { scope: '/' }).catch(function () {})
+			window.addEventListener('load', function () {
+				navigator.serviceWorker.getRegistrations().then(function (registrations) {
+					if (!registrations || registrations.length === 0)
+						return
+					return Promise.all(registrations.map(function (registration) {
+						var script = registration.active && registration.active.scriptURL
+						if (script && script.indexOf('/mock-sw.js') !== -1)
+							return null
+						return registration.unregister()
+					})).then(window.clearLaosiaCaches)
+				}).catch(function () {})
+			})
+		})()
+	</script>
+  <script type="module" crossorigin src="/assets/index-cc559752.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-vue-9c7fce75.js">
+  <link rel="modulepreload" crossorigin href="/assets/vendor-naive-984ec98a.js">
+  <link rel="stylesheet" href="/assets/index-9b25a29d.css">
+</head>
+
+<body>
+	<div id="app">
+		<style>
+			:root {
+				color-scheme: light dark;
+			}
+			html, body {
+				margin: 0;
+				padding: 0;
+				background: #EEF1F6;
+				color: #111827;
+			}
+			.loading-wrap {
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				gap: 14px;
+				height: 100dvh;
+				font-family: 'Geist', -apple-system, 'PingFang SC', 'Noto Sans SC', sans-serif;
+			}
+			.loading-ring {
+				width: 24px;
+				height: 24px;
+				border-radius: 999px;
+				border: 2px solid #E4E4E7;
+				border-top-color: #0F766E;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				.loading-ring {
+					animation: sp-spin 0.75s linear infinite;
+				}
+			}
+			@keyframes sp-spin {
+				to { transform: rotate(360deg); }
+			}
+			@media (prefers-color-scheme: dark) {
+				html, body {
+					background: #0D1117;
+					color: #F3F6FA;
+				}
+				.loading-ring {
+					border-color: rgba(255, 255, 255, 0.12);
+					border-top-color: #2DD4BF;
+				}
+			}
+		</style>
+		<div class="loading-wrap">
+			<div class="loading-ring"></div>
+		</div>
+	</div>
+	
+	<script defer src="/custom/index.js"></script>
+</body>
+
+</html>
