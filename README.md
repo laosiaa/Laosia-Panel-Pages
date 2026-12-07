@@ -2,6 +2,8 @@
 
 [Laosia-Panel](https://github.com/laosiaa/Laosia-Panel) 的**纯静态**发行版，专为 Cloudflare Pages（Workers 静态资源）打造：不需要服务器、不需要数据库、不需要 Docker，推上去就能用。
 
+**在线演示：<https://laosia-panel.pages.dev>**（账号密码随便填，改动只存在你自己的浏览器里）
+
 > 上级项目 [Laosia-Panel](https://github.com/laosiaa/Laosia-Panel) 是 Go + SQLite 的完整服务端（Docker 部署）。本仓库不包含 Go 后端，页面数据由浏览器端 Service Worker 模拟，用于**演示、体验和前端二次开发**。
 
 ## 特点
