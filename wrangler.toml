@@ -1,3 +1,14 @@
 name = "laosia-panel"
 compatibility_date = "2026-01-01"
 pages_build_output_dir = "public"
+
+# 结构化数据：分组 / 图标 / 文件 / 站点配置
+[[d1_databases]]
+binding = "PANEL_DB"
+database_name = "laosia-panel-db"
+database_id = "5b5f32e9-1683-4aff-ad75-3852a7add15e"
+
+# 二进制与会话：上传图片(blob:*) / 登录令牌(token:*) / 读快照(snapshot)
+[[kv_namespaces]]
+binding = "PANEL_KV"
+id = "aca0458feec349d6bba35abe39b70c82"

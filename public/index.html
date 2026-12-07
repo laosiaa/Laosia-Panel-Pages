@@ -24,17 +24,13 @@
 			}
 			if (!('serviceWorker' in navigator))
 				return
-			// Cloudflare Pages 演示版：注册内置的 mock API（Service Worker），
-			// 并顺手清掉旧版（真实后端）残留的 Service Worker 与缓存。
-			navigator.serviceWorker.register('/mock-sw.js', { scope: '/' }).catch(function () {})
+			// 真后端版（Pages Functions + D1 + KV）：不再注册 mock Service Worker，
+			// 只负责把旧版演示站残留的 SW 与 CacheStorage 全部清掉。
 			window.addEventListener('load', function () {
 				navigator.serviceWorker.getRegistrations().then(function (registrations) {
 					if (!registrations || registrations.length === 0)
 						return
 					return Promise.all(registrations.map(function (registration) {
-						var script = registration.active && registration.active.scriptURL
-						if (script && script.indexOf('/mock-sw.js') !== -1)
-							return null
 						return registration.unregister()
 					})).then(window.clearLaosiaCaches)
 				}).catch(function () {})
