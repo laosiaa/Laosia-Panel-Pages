@@ -350,8 +350,8 @@ export async function onRequest(context) {
       return ok(s.about)
     if (path === '/system/update/check')
       return ok({
-        currentVersion: '1.0.2',
-        latestVersion: '1.0.2',
+        currentVersion: '1.0.3',
+        latestVersion: '1.0.3',
         hasUpdate: false,
         canSelfUpdate: false,
         runtimeEnv: 'cloudflare-pages',
@@ -528,10 +528,46 @@ export async function onRequest(context) {
       return ok({ count: 1, list: [userView(s)] })
     if (path === '/panel/users/getPublicVisitUser')
       return ok(userView(s))
+
+    /* v1.0.3 新增：多账号开关 / 全局 Slogan（Pages 版单账号，状态存 KV） */
+    if (path === '/panel/users/getMultiAccountSwitch') {
+      const enabled = (await env.PANEL_KV.get('setting:multiAccount')) === '1'
+      return ok({ enabled, totalUserCount: 1 })
+    }
+    if (path === '/panel/users/setMultiAccountSwitch') {
+      const enabled = Boolean(body && body.enabled)
+      await env.PANEL_KV.put('setting:multiAccount', enabled ? '1' : '0')
+      return ok({ enabled, totalUserCount: 1 })
+    }
+    if (path === '/panel/users/getSlogan') {
+      const slogan = JSON.parse((await env.PANEL_KV.get('setting:slogan')) || '{}')
+      return ok({ panelSlogan: slogan.panelSlogan || '', extensionSlogan: slogan.extensionSlogan || '' })
+    }
+    if (path === '/panel/users/setSlogan') {
+      const cur = JSON.parse((await env.PANEL_KV.get('setting:slogan')) || '{}')
+      const next = {
+        panelSlogan: body && body.panelSlogan !== undefined ? String(body.panelSlogan) : (cur.panelSlogan || ''),
+        extensionSlogan: body && body.extensionSlogan !== undefined ? String(body.extensionSlogan) : (cur.extensionSlogan || ''),
+      }
+      await env.PANEL_KV.put('setting:slogan', JSON.stringify(next))
+      return ok(next)
+    }
+    if (path === '/panel/users/deletes')
+      return ok({ remainingUserCount: 1, multiAccountSwitch: false })
+    if (path === '/system/extension/latest')
+      return ok({
+        tagName: '',
+        version: '',
+        assetName: 'laosia-panel-extension.zip',
+        assetSize: 0,
+        downloadUrl: '/laosia-panel-extension.zip',
+        releaseUrl: 'https://github.com/laosiaa/Laosia-Panel/releases',
+      })
+
     if (path.startsWith('/panel/users/'))
       return ok(userView(s))
     if (path === '/admin/systemSetting/getApplicationSetting')
-      return ok({ appName: 'Laosia-Panel', version: '1.0.2', runtimeEnv: 'cloudflare-pages', storage: 'd1+kv' })
+      return ok({ appName: 'Laosia-Panel', version: '1.0.3', runtimeEnv: 'cloudflare-pages', storage: 'd1+kv' })
     if (path === '/admin/systemSetting/getEmail')
       return ok({ host: '', port: 465, userName: '', password: '', from: '' })
     if (path === '/admin/roleManage/getSystemList')

@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 	<meta charset="UTF-8">
+	<meta name="laosia-panel-app" content="1">
 	<meta name="color-scheme" content="light dark">
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4">
 	<link rel="icon" href="/favicon.ico?v=4" sizes="any">
@@ -13,34 +14,33 @@
 	<title>Laosia-Panel</title>
 	<script>
 		(function () {
-			window.clearLaosiaCaches = function () {
+			function clearCaches() {
 				if (!('caches' in window))
-					return Promise.resolve()
-				return window.caches.keys().then(function (keys) {
+					return
+				window.caches.keys().then(function (keys) {
 					return Promise.all(keys.map(function (key) {
 						return window.caches.delete(key)
 					}))
 				}).catch(function () {})
 			}
-			if (!('serviceWorker' in navigator))
-				return
-			// 真后端版（Pages Functions + D1 + KV）：不再注册 mock Service Worker，
-			// 只负责把旧版演示站残留的 SW 与 CacheStorage 全部清掉。
 			window.addEventListener('load', function () {
+				if (!('serviceWorker' in navigator)) {
+					return
+				}
 				navigator.serviceWorker.getRegistrations().then(function (registrations) {
 					if (!registrations || registrations.length === 0)
 						return
 					return Promise.all(registrations.map(function (registration) {
 						return registration.unregister()
-					})).then(window.clearLaosiaCaches)
+					})).then(clearCaches)
 				}).catch(function () {})
 			})
 		})()
 	</script>
-  <script type="module" crossorigin src="/assets/index-cc559752.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/vendor-vue-9c7fce75.js">
-  <link rel="modulepreload" crossorigin href="/assets/vendor-naive-984ec98a.js">
-  <link rel="stylesheet" href="/assets/index-9b25a29d.css">
+  <script type="module" crossorigin src="/assets/index-ef7da95b.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/vendor-vue-4a718bae.js">
+  <link rel="modulepreload" crossorigin href="/assets/vendor-naive-c1e37516.js">
+  <link rel="stylesheet" href="/assets/index-6ade9d29.css">
 </head>
 
 <body>
@@ -95,6 +95,7 @@
 		</div>
 	</div>
 	
+	<script defer src="/extension-bridge.js"></script>
 	<script defer src="/custom/index.js"></script>
 </body>
 
