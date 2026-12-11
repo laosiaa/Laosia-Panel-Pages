@@ -257,8 +257,17 @@ export async function onRequest(context) {
 
     if (method === 'GET') {
       const s = await ensureState(env, url.origin)
-      if (path === '/openness/loginConfig')
-        return ok(s.loginConfig)
+      if (path === '/openness/loginConfig') {
+        /* 合并 KV 里保存的 Slogan 与多账号开关，供登录页与多端同步 */
+        const slogan = JSON.parse((await env.PANEL_KV.get('setting:slogan')) || '{}')
+        const multi = (await env.PANEL_KV.get('setting:multiAccount')) === '1'
+        return ok({
+          ...s.loginConfig,
+          panelSlogan: slogan.panelSlogan || '',
+          extensionSlogan: slogan.extensionSlogan || '',
+          multiAccountSwitch: multi,
+        })
+      }
       if (path === '/openness/getDisclaimer' || path === '/openness/getAboutDescription')
         return ok('')
       return ok({})
@@ -346,8 +355,16 @@ export async function onRequest(context) {
     if (path === '/user/updatePassword')
       return fail('密码由 Pages 环境变量 PANEL_PASSWORD 控制')
 
-    if (path === '/about')
-      return ok(s.about)
+    if (path === '/about') {
+      const slogan = JSON.parse((await env.PANEL_KV.get('setting:slogan')) || '{}')
+      return ok({
+        ...s.about,
+        versionName: '1.0.3',
+        versionCode: 103,
+        panelSlogan: slogan.panelSlogan || '',
+        extensionSlogan: slogan.extensionSlogan || '',
+      })
+    }
     if (path === '/system/update/check')
       return ok({
         currentVersion: '1.0.3',
